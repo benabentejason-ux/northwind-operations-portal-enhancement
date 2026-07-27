@@ -11,7 +11,7 @@ class NorthwindFeatureTest extends TestCase
     public function test_main_pages_render_from_the_northwind_database(): void
     {
         $this->get('/')->assertRedirect('/reports/inventory');
-        $this->get('/dashboard')->assertOk()->assertSee('Northwind at a glance');
+        $this->get('/dashboard')->assertOk()->assertSee('Northwind performance at a glance');
         $this->get('/customers')->assertOk()->assertSee('Customer directory');
         $this->get('/customers/ALFKI')->assertOk()->assertSee('Alfreds Futterkiste');
         $this->get('/products')->assertOk()->assertSee('Product catalog');
@@ -62,6 +62,64 @@ class NorthwindFeatureTest extends TestCase
         $this->getJson('/reports/sales/data?start_date=1995-01-02&end_date=1994-01-01')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('end_date');
+    }
+
+    public function test_dashboard_analytics_use_real_filtered_northwind_data(): void
+    {
+        $this->getJson('/dashboard/data?start_date=1994-08-04&end_date=1994-08-04&grouping=day')
+            ->assertOk()
+            ->assertJsonPath('summary.orders', 1)
+            ->assertJsonPath('summary.total_sales', 440)
+            ->assertJsonPath('summary.customers', 91)
+            ->assertJsonPath('summary.products', 77)
+            ->assertJsonPath('charts.sales_trend.0.period', '1994-08-04')
+            ->assertJsonPath('charts.sales_trend.0.revenue', 440)
+            ->assertJsonStructure([
+                'summary' => [
+                    'total_sales',
+                    'orders',
+                    'customers',
+                    'products',
+                    'low_stock',
+                    'average_order',
+                    'start_date',
+                    'end_date',
+                    'low_stock_threshold',
+                ],
+                'charts' => [
+                    'sales_trend' => [['period', 'revenue', 'order_count']],
+                    'category_sales' => [['category', 'revenue']],
+                    'top_products' => [['product', 'units_sold', 'revenue']],
+                    'inventory' => [['product', 'units_in_stock', 'total_ordered', 'available_quantity']],
+                    'top_customers' => [['customer', 'order_count', 'revenue']],
+                ],
+            ]);
+    }
+
+    public function test_dashboard_analytics_validate_filters(): void
+    {
+        $this->getJson('/dashboard/data?start_date=1995-01-02&end_date=1994-01-01&grouping=week')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['end_date', 'grouping']);
+    }
+
+    public function test_dashboard_sales_summary_matches_the_detailed_sales_report(): void
+    {
+        $dashboard = $this->getJson(
+            '/dashboard/data?start_date=1994-08-04&end_date=1996-06-05&grouping=month',
+        )->assertOk();
+        $salesReport = $this->getJson(
+            '/reports/sales/data?start_date=1994-08-04&end_date=1996-06-05',
+        )->assertOk();
+
+        $this->assertSame(
+            $salesReport->json('summary.total_sales'),
+            $dashboard->json('summary.total_sales'),
+        );
+        $this->assertSame(
+            $salesReport->json('summary.order_count'),
+            $dashboard->json('summary.orders'),
+        );
     }
 
     public function test_update_endpoints_reject_missing_required_fields_without_writing(): void

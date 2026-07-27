@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/reports/inventory')->name('home');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard/data', [DashboardController::class, 'data'])->name('dashboard.data');
 
 Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
 Route::get('/customers/data', [CustomerController::class, 'data'])->name('customers.data');

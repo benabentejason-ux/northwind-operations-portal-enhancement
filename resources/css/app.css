@@ -552,6 +552,184 @@ a {
     display: none;
 }
 
+.dashboard-heading {
+    align-items: center;
+}
+
+.dashboard-filter-card {
+    border-top: 3px solid var(--nw-primary);
+}
+
+.dashboard-filter-status {
+    color: var(--nw-muted);
+    font-size: 0.78rem;
+}
+
+.dashboard-filter-status strong {
+    color: var(--nw-ink);
+}
+
+.dashboard-filter-card .btn {
+    min-height: 44px;
+}
+
+.dashboard-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.dashboard-metric {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.dashboard-metric .metric-value {
+    overflow-wrap: anywhere;
+}
+
+.metric-accent {
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    width: 34px;
+    height: 4px;
+    border-radius: 0 0 5px 5px;
+    background: var(--nw-primary);
+}
+
+.metric-accent-orders {
+    background: #3f8f68;
+}
+
+.metric-accent-customers {
+    background: #66746d;
+}
+
+.metric-accent-products {
+    background: #c08b42;
+}
+
+.metric-accent-stock {
+    background: #b54708;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+}
+
+.chart-card {
+    overflow: hidden;
+}
+
+.chart-card-header {
+    display: flex;
+    min-height: 76px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.chart-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+    color: var(--nw-muted);
+    font-size: 0.74rem;
+    font-weight: 650;
+}
+
+.chart-key-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.chart-key-green {
+    background: var(--nw-primary);
+}
+
+.chart-card-link {
+    flex: 0 0 auto;
+    color: var(--nw-primary);
+    font-size: 0.76rem;
+    font-weight: 750;
+}
+
+.chart-card-link:hover {
+    color: var(--nw-primary-dark);
+}
+
+.chart-shell {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+}
+
+.chart-shell-wide {
+    height: 350px;
+}
+
+.chart-shell-doughnut {
+    height: 350px;
+}
+
+.chart-shell-tall {
+    height: 430px;
+}
+
+.chart-shell-customer {
+    height: 370px;
+}
+
+.chart-loading,
+.chart-message {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 2rem;
+    color: var(--nw-muted);
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 0.84rem;
+    text-align: center;
+}
+
+.chart-message {
+    border: 1px dashed var(--nw-border);
+    border-radius: 12px;
+    background: #f9fbf9;
+}
+
+.chart-error {
+    color: #b42318;
+    background: #fff8f7;
+}
+
+.chart-canvas-hidden {
+    visibility: hidden;
+}
+
+/*
+ * Responsive-design requirement:
+ * These breakpoints progressively reflow dashboard cards, collapse the sidebar
+ * into a mobile menu, stack page headings and forms, and keep tables scrollable.
+ */
+@media (max-width: 1199.98px) {
+    .dashboard-metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 991.98px) {
     .app-sidebar {
         transform: translateX(-100%);
@@ -602,6 +780,20 @@ a {
         flex-direction: column;
     }
 
+    .dashboard-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-shell-wide,
+    .chart-shell-doughnut,
+    .chart-shell-customer {
+        height: 320px;
+    }
+
+    .chart-shell-tall {
+        height: 400px;
+    }
+
     .surface-card {
         border-radius: 14px;
     }
@@ -630,5 +822,20 @@ a {
 
     .topbar-title {
         font-size: 0.92rem;
+    }
+
+    .dashboard-metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card-header {
+        min-height: 0;
+        flex-direction: column;
+    }
+
+    .chart-shell-wide,
+    .chart-shell-doughnut,
+    .chart-shell-customer {
+        height: 300px;
     }
 }
