@@ -3,9 +3,11 @@ name: Tests
 on:
   push:
     branches:
+      - main
       - master
       - '*.x'
   pull_request:
+  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
 
@@ -15,6 +17,20 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: northwind
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mariadb-admin ping --host=127.0.0.1 --user=root"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
     strategy:
       fail-fast: true
@@ -31,7 +47,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, sqlite, pdo_sqlite
           coverage: none
 
       - name: Install Composer dependencies
@@ -42,6 +58,9 @@ jobs:
 
       - name: Generate app key
         run: php artisan key:generate
+
+      - name: Import Northwind test database
+        run: mysql --protocol=tcp --host=127.0.0.1 --port=3307 --user=root northwind < database/sql/northwind_2024-11-26.sql
 
       - name: Execute tests
         run: php artisan test
